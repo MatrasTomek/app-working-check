@@ -59,6 +59,10 @@ apps:
   - name: Omega-Dulowski
     url: https://omega-dulowski.ovh/
 
+#Payment-App
+  - name: Payment-App
+    url: https://developerweb.developerweb.pl/
+
 
   # Aplikacja z logowaniem — dane w .env jako PANEL_USER i PANEL_PASS:
   # - name: Panel klienta
