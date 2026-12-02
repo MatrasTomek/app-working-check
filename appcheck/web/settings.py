@@ -89,6 +89,10 @@ class Settings:
         return self.base_dir / "statuses.yaml"
 
     @property
+    def howto_path(self) -> Path:
+        return self.base_dir / "how-apps-works.md"
+
+    @property
     def reports_dir(self) -> Path:
         return self.base_dir / "reports"
 

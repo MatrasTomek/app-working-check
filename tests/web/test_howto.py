@@ -1,5 +1,7 @@
 """Opisy działania aplikacji (how-apps-works.md): parser markdownu na bloki i endpoint /api/howto."""
-from appcheck.web.howto import parse_howto
+from appcheck.web.howto import MAX_BYTES, load_howto, parse_howto
+
+from .conftest import TOKEN
 
 DOC = """# Tytuł pomijany
 wstęp pomijany
@@ -66,3 +68,39 @@ def test_unclosed_fence_runs_to_end():
 def test_empty_and_no_sections():
     assert parse_howto("") == []
     assert parse_howto("tylko wstęp\n") == []
+
+
+def test_load_missing(tmp_path):
+    assert load_howto(tmp_path / "brak.md", str) == {"projects": [], "missing": True, "error": None}
+
+
+def test_load_bom_and_mask(tmp_path):
+    f = tmp_path / "h.md"
+    f.write_bytes("\ufeff## A\nhasło sekret123\n".encode("utf-8"))
+    r = load_howto(f, lambda t: t.replace("sekret123", "***"))
+    assert r["projects"][0]["name"] == "A"
+    assert "sekret123" not in str(r) and r["error"] is None
+
+
+def test_load_not_utf8(tmp_path):
+    f = tmp_path / "h.md"
+    f.write_bytes("## Zażółć\n".encode("cp1250"))
+    r = load_howto(f, str)
+    assert r["projects"] == [] and "UTF-8" in r["error"]
+
+
+def test_load_too_big(tmp_path):
+    f = tmp_path / "h.md"
+    f.write_bytes(b"a" * (MAX_BYTES + 1))
+    r = load_howto(f, str)
+    assert r["projects"] == [] and "za duży" in r["error"]
+
+
+def test_endpoint_requires_login(client):
+    assert client.get("/api/howto").status_code == 401
+
+
+def test_endpoint_reads_file_and_masks_token(authed, settings):
+    settings.howto_path.write_text(f"## A\ntoken {TOKEN}\n", encoding="utf-8")
+    data = authed.get("/api/howto").json()
+    assert data["projects"][0]["name"] == "A" and TOKEN not in str(data)

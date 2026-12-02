@@ -209,7 +209,7 @@ w raporcie jest „—”.
 ## Dashboard (PWA na telefonie)
 
 Oprócz jednorazowego `check.py` jest dashboard — aplikacja webowa uruchamiana na Twoim komputerze
-i obsługiwana z telefonu jako PWA. Trzy zakładki:
+i obsługiwana z telefonu jako PWA. Cztery zakładki:
 
 - **Serwery** — sprawdzenie aplikacji z `apps.yaml` (i repozytoriów z `DASHBOARD_GITHUB`, które mają
   adres) tak jak `check.py`: dostępność, logowanie, API, błędy konsoli, zrzuty ekranu błędów,
@@ -223,6 +223,8 @@ i obsługiwana z telefonu jako PWA. Trzy zakładki:
     otwarty plik z katalogu sesji (albo plik `inuse.<pid>.lock`); Kill działa jak dla Claude Code,
   - **Copilot Chat w VS Code** (`workspaceStorage/*/chatSessions`) — rozmowy z ostatnich 6 godzin, bez Kill
     (czat działa wewnątrz VS Code i nie ma własnego procesu).
+- **Działanie** — opisy projektów z lokalnego pliku `how-apps-works.md`: gdzie stoją i jak się komunikują
+  (patrz [Działanie aplikacji](#działanie-aplikacji-how-apps-worksmd)).
 
 Dashboard **pracuje tylko na żądanie**:
 
@@ -271,6 +273,22 @@ Na komputerze otwórz <http://localhost:8765> i zaloguj się tokenem.
 potem Win+R → `shell:startup` i wklej tam **skrót** do tego pliku. Dashboard wystartuje w zminimalizowanym
 oknie po zalogowaniu do Windows. Sprawdź w przeglądarce Windows, że <http://localhost:8765> działa
 (WSL przekazuje porty `localhost` do Windows).
+
+### Działanie aplikacji (`how-apps-works.md`)
+
+Opisy projektów — gdzie są postawione, z czego się składają i jak się komunikują — są w pliku
+`how-apps-works.md` obok `apps.yaml`. Plik jest w `.gitignore`, bo repo jest publiczne, a takie szczegóły
+(serwery, adresy, porty) nie powinny być widoczne dla wszystkich. Na start:
+
+```
+cp how-apps-works.example.md how-apps-works.md
+```
+
+Każda sekcja `## Nazwa projektu` to jedna karta w zakładce **Działanie**. Wewnątrz: podsekcje `###`
+(np. Gdzie stoi, Elementy, Komunikacja, Uwagi), akapity, listy `-` i `1.`, bloki kodu, `kod` i linki
+`[tekst](https://…)` (tylko http/https). Tabele, obrazki i HTML są pokazywane jako zwykły tekst. Plik jest
+czytany przy każdym odświeżeniu — zmiany widać bez restartu. Limit: 256 KiB, kodowanie UTF-8. Hasła i tokeny
+z `.env`, gdyby trafiły do opisu, są maskowane.
 
 ### Dostęp z telefonu — Tailscale
 

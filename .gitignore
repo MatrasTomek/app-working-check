@@ -3,3 +3,4 @@ reports/
 __pycache__/
 .venv/
 .pytest_cache/
+/how-apps-works.md

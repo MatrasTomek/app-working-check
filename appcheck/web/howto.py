@@ -6,8 +6,15 @@ które frontend składa wyłącznie przez createElement / textContent — żadne
 from __future__ import annotations
 
 import re
+from pathlib import Path
+from typing import Callable
+
+from fastapi import APIRouter
 
 from appcheck.web.projects import safe_url
+from appcheck.web.settings import Settings
+
+MAX_BYTES = 256 * 1024
 
 _INLINE = re.compile(r"`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)")
 _BULLET = re.compile(r"^\s*[-*]\s+(.*)$")
@@ -99,3 +106,31 @@ def parse_howto(text: str) -> list[dict]:
         blocks.append({"type": "code", "text": "\n".join(code)})
     flush()
     return projects
+
+
+def load_howto(path: Path, mask: Callable[[str], str]) -> dict:
+    """Czyta plik przy każdym wywołaniu — poprawki widać bez restartu dashboardu."""
+    def fail(message: str) -> dict:
+        return {"projects": [], "missing": False, "error": message}
+
+    try:
+        if path.stat().st_size > MAX_BYTES:
+            return fail(f"Plik {path.name} jest za duży (maks. {MAX_BYTES // 1024} KiB)")
+        text = path.read_bytes().decode("utf-8-sig")
+    except FileNotFoundError:
+        return {"projects": [], "missing": True, "error": None}
+    except UnicodeDecodeError:
+        return fail(f"Plik {path.name} musi być zapisany w UTF-8")
+    except OSError:
+        return fail(f"Nie można odczytać pliku {path.name}")
+    return {"projects": parse_howto(mask(text)), "missing": False, "error": None}
+
+
+def make_router(settings: Settings, mask: Callable[[str], str]) -> APIRouter:
+    router = APIRouter()
+
+    @router.get("/api/howto")
+    def howto() -> dict:
+        return load_howto(settings.howto_path, mask)
+
+    return router
