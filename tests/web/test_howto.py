@@ -57,7 +57,7 @@ def test_html_stays_text():
 
 def test_crlf():
     p = parse_howto("## A\r\nlinia\r\n")
-    assert p == [{"name": "A", "blocks": [{"type": "paragraph", "parts": [{"text": "linia"}]}]}]
+    assert p == [{"name": "A", "summary": [], "blocks": [{"type": "paragraph", "parts": [{"text": "linia"}]}]}]
 
 
 def test_unclosed_fence_runs_to_end():
@@ -122,3 +122,13 @@ def test_real_file_and_its_copies_are_gitignored():
         r = subprocess.run(["git", "check-ignore", "-q", name], cwd=root)
         assert r.returncode == 0, f"{name} nie jest ignorowany"
     assert subprocess.run(["git", "check-ignore", "-q", "how-apps-works.example.md"], cwd=root).returncode == 1
+
+
+def test_quote_lines_become_card_summary():
+    p = parse_howto("## A\n> Front: Angular na OVH Hosting\n> Back: `Nest` na OVH VPS\nopis\n")[0]
+    assert p["summary"] == [[{"text": "Front: Angular na OVH Hosting"}], [{"text": "Back: "}, {"code": "Nest"}, {"text": " na OVH VPS"}]]
+    assert p["blocks"] == [{"type": "paragraph", "parts": [{"text": "opis"}]}]
+
+
+def test_summary_empty_without_quotes():
+    assert parse_howto("## A\nopis\n")[0]["summary"] == []

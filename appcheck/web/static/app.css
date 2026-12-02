@@ -169,3 +169,5 @@ li.warning { color: var(--warn); }
 .howto-body p { margin: .4rem 0; }
 .howto-body ul, .howto-body ol { margin: .3rem 0; padding-left: 1.2rem; font-size: .9rem; }
 .howto-body pre { overflow-x: auto; padding: .5rem; border-radius: 6px; background: rgba(127, 127, 127, .12); }
+.howto-summary { color: var(--muted); font-weight: 400; font-size: .82rem; margin-top: .3rem; }
+.howto-summary > div { margin-top: .1rem; }
