@@ -3,9 +3,14 @@
 Skopiuj ten plik do `how-apps-works.md` (jest w .gitignore — repo jest publiczne) i opisz swoje projekty.
 Każda sekcja `## Nazwa projektu` to jedna karta w zakładce „Działanie” dashboardu.
 Obsługiwane: `###` podsekcje, akapity, listy `-` / `1.`, bloki kodu ```, `kod` i [linki](https://example.com).
+Linie `>` pod nazwą projektu to krótkie podsumowanie widoczne na zwiniętej karcie.
 Tekst przed pierwszym `##` (jak ten) jest pomijany.
 
 ## Przykładowa-Aplikacja
+
+> Front: Angular na hostingu statycznym
+> Back: Nest na VPS (Docker)
+> Baza: PostgreSQL
 
 Strona firmowa z panelem administracyjnym do edycji treści.
 

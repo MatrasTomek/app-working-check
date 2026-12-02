@@ -51,6 +51,7 @@ def _inline(text: str) -> list[dict]:
 
 def parse_howto(text: str) -> list[dict]:
     projects: list[dict] = []
+    summary: list[list[dict]] | None = None  # linie "> …" — podsumowanie na zwiniętej karcie
     blocks: list[dict] | None = None  # bloki bieżącego projektu; None — przed pierwszym "## "
     para: list[str] = []
     items: list[str] = []
@@ -87,10 +88,14 @@ def parse_howto(text: str) -> list[dict]:
             flush()
             level, heading = len(hm.group(1)), hm.group(2).strip()
             if level == 2:
-                blocks = []
-                projects.append({"name": heading, "blocks": blocks})
+                blocks, summary = [], []
+                projects.append({"name": heading, "summary": summary, "blocks": blocks})
             elif level >= 3 and blocks is not None:
                 blocks.append({"type": "heading", "text": heading})
+        elif stripped.startswith(">"):
+            flush()
+            if summary is not None and (quoted := stripped[1:].strip()):
+                summary.append(_inline(quoted))
         elif (m := _BULLET.match(line)) or (n := _NUMBERED.match(line)):
             is_ordered = m is None
             if para or (items and ordered != is_ordered):

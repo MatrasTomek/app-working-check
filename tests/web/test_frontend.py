@@ -60,7 +60,7 @@ def server(settings, sleeper):
     import dataclasses
     s = dataclasses.replace(settings, github_accounts=("konto",))
     s.howto_path.write_text(
-        f"## Projekt {XSS}\n### Komunikacja\n- front → `api`\n"
+        f"## Projekt {XSS}\n> Front: Angular na OVH\n> Baza: `MongoDB`\n### Komunikacja\n- front → `api`\n"
         "- [zły](javascript:alert(1)) [repo](https://github.com/x/y)\n", encoding="utf-8")
     port = _free_port()
     config = uvicorn.Config(create_app(s, env={}, check_runner=runner, fetch=fetch),
@@ -120,6 +120,10 @@ def test_dashboard_flow(server, browser, sleeper):
     assert page.inner_text("#count-howto") == "1"
     card = page.locator("#howto-list .card").first
     assert XSS in card.locator("summary").inner_text()
+    assert card.locator(".howto-summary").is_visible()  # widoczne na zwiniętej karcie
+    assert "Front: Angular na OVH" in card.locator(".howto-summary").inner_text()
+    assert card.locator(".howto-summary code", has_text="MongoDB").count() == 1
+    assert not card.locator(".howto-body").is_visible()
     card.locator("summary").click()
     assert card.locator("h4", has_text="Komunikacja").count() == 1
     assert card.locator("code", has_text="api").count() == 1

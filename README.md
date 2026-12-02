@@ -284,7 +284,8 @@ Opisy projektów — gdzie są postawione, z czego się składają i jak się ko
 cp how-apps-works.example.md how-apps-works.md
 ```
 
-Każda sekcja `## Nazwa projektu` to jedna karta w zakładce **Działanie**. Wewnątrz: podsekcje `###`
+Każda sekcja `## Nazwa projektu` to jedna karta w zakładce **Działanie**. Linie zaczynające się od `>`
+(np. `> Front: Angular na OVH Hosting`) to krótkie podsumowanie widoczne na zwiniętej karcie. Wewnątrz: podsekcje `###`
 (np. Gdzie stoi, Elementy, Komunikacja, Uwagi), akapity, listy `-` i `1.`, bloki kodu, `kod` i linki
 `[tekst](https://…)` (tylko http/https). Tabele, obrazki i HTML są pokazywane jako zwykły tekst. Plik jest
 czytany przy każdym odświeżeniu — zmiany widać bez restartu. Limit: 256 KiB, kodowanie UTF-8. Hasła i tokeny

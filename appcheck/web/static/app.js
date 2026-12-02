@@ -251,10 +251,14 @@
       return;
     }
     // zachowaj rozwinięte karty przy odświeżaniu
-    const open = new Set([...list.querySelectorAll("details[open] > summary")].map((s) => s.textContent));
+    const open = new Set([...list.querySelectorAll("details[open] > summary > .howto-name")].map((s) => s.textContent));
     list.replaceChildren(...data.projects.map((p) =>
       h("details", { class: "card howto", open: open.has(p.name) },
-        h("summary", { text: p.name }),
+        h("summary", {},
+          h("span", { class: "howto-name", text: p.name }),
+          (p.summary || []).length
+            ? h("div", { class: "howto-summary" }, p.summary.map((line) => h("div", {}, howtoParts(line))))
+            : null),
         h("div", { class: "howto-body" }, p.blocks.map(howtoBlock)))));
   }
 
