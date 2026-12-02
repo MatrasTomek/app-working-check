@@ -59,6 +59,9 @@ def server(settings, sleeper):
 
     import dataclasses
     s = dataclasses.replace(settings, github_accounts=("konto",))
+    s.howto_path.write_text(
+        f"## Projekt {XSS}\n### Komunikacja\n- front → `api`\n"
+        "- [zły](javascript:alert(1)) [repo](https://github.com/x/y)\n", encoding="utf-8")
     port = _free_port()
     config = uvicorn.Config(create_app(s, env={}, check_runner=runner, fetch=fetch),
                             host="127.0.0.1", port=port, log_level="warning")
@@ -111,6 +114,19 @@ def test_dashboard_flow(server, browser, sleeper):
     page.click("#agents-list button.danger")
     page.wait_for_selector("#agents-list >> text=Brak działających sesji agentów")
     assert sleeper.wait(5) == -15
+
+    page.click("[data-tab=howto]")
+    page.wait_for_selector("#howto-list .card")
+    assert page.inner_text("#count-howto") == "1"
+    card = page.locator("#howto-list .card").first
+    assert XSS in card.locator("summary").inner_text()
+    card.locator("summary").click()
+    assert card.locator("h4", has_text="Komunikacja").count() == 1
+    assert card.locator("code", has_text="api").count() == 1
+    assert card.locator("a[href='https://github.com/x/y']").count() == 1
+    assert page.locator("#howto-list a[href^='javascript']").count() == 0
+    assert page.evaluate("window.__xss") is None
+    assert page.locator("#tab-agents").is_hidden()
 
     page.click("#btn-start")
     page.wait_for_selector("#live-badge[data-on=true]")

@@ -3,3 +3,7 @@ reports/
 __pycache__/
 .venv/
 .pytest_cache/
+# opisy infrastruktury — nigdy do publicznego repo (także kopie zapasowe, .txt z Notatnika, pliki edytorów)
+/how-apps-works.md*
+/.how-apps-works.md*
+**/how-apps-works.md

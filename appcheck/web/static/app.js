@@ -122,7 +122,7 @@
       state.tab = tab.dataset.tab;
       document.querySelectorAll(".tabs [role=tab]").forEach((t) =>
         t.setAttribute("aria-selected", String(t === tab)));
-      for (const name of ["servers", "projects", "agents"]) $(`tab-${name}`).hidden = name !== state.tab;
+      for (const name of ["servers", "projects", "agents", "howto"]) $(`tab-${name}`).hidden = name !== state.tab;
     });
   });
 
@@ -220,6 +220,44 @@
   $("projects-search").addEventListener("input", drawProjects);
   $("projects-status").addEventListener("change", drawProjects);
 
+  // --- render: Działanie (how-apps-works.md) -------------------------------------------
+  function howtoParts(parts) {
+    return parts.map((p) => {
+      if (typeof p.code === "string") return h("code", { text: p.code });
+      if (typeof p.href === "string") return h("a", { href: p.href, text: p.text });
+      return document.createTextNode(String(p.text ?? ""));
+    });
+  }
+
+  function howtoBlock(b) {
+    if (b.type === "heading") return h("h4", { text: b.text });
+    if (b.type === "paragraph") return h("p", {}, howtoParts(b.parts));
+    if (b.type === "list") return h(b.ordered ? "ol" : "ul", {}, b.items.map((i) => h("li", {}, howtoParts(i))));
+    if (b.type === "code") return h("pre", {}, h("code", { text: b.text }));
+    return null;
+  }
+
+  function renderHowto(data) {
+    const list = $("howto-list");
+    $("howto-state").textContent = data.error || "";
+    $("count-howto").textContent = data.missing || data.error ? "" : String(data.projects.length);
+    if (data.missing) {
+      list.replaceChildren(h("p", { class: "empty",
+        text: "Brak pliku how-apps-works.md — skopiuj how-apps-works.example.md i opisz projekty" }));
+      return;
+    }
+    if (!data.projects.length) {
+      list.replaceChildren(data.error ? "" : h("p", { class: "empty", text: "Brak opisanych projektów" }));
+      return;
+    }
+    // zachowaj rozwinięte karty przy odświeżaniu
+    const open = new Set([...list.querySelectorAll("details[open] > summary")].map((s) => s.textContent));
+    list.replaceChildren(...data.projects.map((p) =>
+      h("details", { class: "card howto", open: open.has(p.name) },
+        h("summary", { text: p.name }),
+        h("div", { class: "howto-body" }, p.blocks.map(howtoBlock)))));
+  }
+
   // --- render: Agenci --------------------------------------------------------------------
   const AGENT_CLASS = { "pracuje": "working", "czeka na Ciebie": "waiting", "bezczynny": "idle" };
   const AGENT_NAME = { "claude": "Claude Code", "copilot-cli": "Copilot CLI", "copilot-chat": "Copilot Chat" };
@@ -278,11 +316,12 @@
   }
 
   async function refreshAll() {
-    const [servers, projects, agents] = await Promise.all([
-      api("/api/servers"), api("/api/projects"), api("/api/agents")]);
+    const [servers, projects, agents, howto] = await Promise.all([
+      api("/api/servers"), api("/api/projects"), api("/api/agents"), api("/api/howto")]);
     renderServers(servers);
     renderProjects(projects);
     renderAgents(agents);
+    renderHowto(howto);
     $("updated").textContent = `Odświeżono ${fmtTime(new Date().toISOString())}`;
     return servers.state === "running" || projects.state === "running";
   }

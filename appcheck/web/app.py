@@ -16,7 +16,7 @@ from appcheck import agents, copilot
 from appcheck.github import fetch_repos
 from appcheck.result import mask_secrets
 from appcheck.runner import run_checks
-from appcheck.web import projects, servers
+from appcheck.web import howto, projects, servers
 from appcheck.web.jobs import Job
 from appcheck.web.live import LiveMode
 from appcheck.web.live import make_router as make_live_router
@@ -52,6 +52,7 @@ def create_app(settings: Settings, sessions: SessionStore | None = None,
     app.include_router(servers.make_router(settings, app.state.servers_job, mask))
     app.state.projects_job = Job("projects", projects.make_work(settings, env, fetch), mask)
     app.include_router(projects.make_router(app.state.projects_job, mask))
+    app.include_router(howto.make_router(settings, mask))
     app.state.live = live or LiveMode({"servers": app.state.servers_job, "projects": app.state.projects_job})
     app.include_router(make_live_router(app.state.live))
 
