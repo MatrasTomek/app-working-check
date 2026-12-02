@@ -19,6 +19,7 @@ MAX_BYTES = 256 * 1024
 _INLINE = re.compile(r"`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)")
 _BULLET = re.compile(r"^\s*[-*]\s+(.*)$")
 _NUMBERED = re.compile(r"^\s*\d+[.)]\s+(.*)$")
+_HEADING = re.compile(r"^(#{1,6})(?:\s+(.*))?$")
 
 
 def _inline(text: str) -> list[dict]:
@@ -81,14 +82,14 @@ def parse_howto(text: str) -> list[dict]:
             code = []
         elif not stripped:
             flush()
-        elif line.startswith("## "):
+        elif (hm := _HEADING.match(line)) and (hm.group(2) or "").strip():
+            # nagłówek tylko z "# " i niepustą treścią — "#1 priorytet" czy "##B" to zwykły tekst
             flush()
-            blocks = []
-            projects.append({"name": line[3:].strip(), "blocks": blocks})
-        elif line.startswith("#"):
-            flush()
-            heading = line.lstrip("#").strip()
-            if blocks is not None and line.startswith("###") and heading:
+            level, heading = len(hm.group(1)), hm.group(2).strip()
+            if level == 2:
+                blocks = []
+                projects.append({"name": heading, "blocks": blocks})
+            elif level >= 3 and blocks is not None:
                 blocks.append({"type": "heading", "text": heading})
         elif (m := _BULLET.match(line)) or (n := _NUMBERED.match(line)):
             is_ordered = m is None

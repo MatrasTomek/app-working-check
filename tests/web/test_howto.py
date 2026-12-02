@@ -104,3 +104,21 @@ def test_endpoint_reads_file_and_masks_token(authed, settings):
     settings.howto_path.write_text(f"## A\ntoken {TOKEN}\n", encoding="utf-8")
     data = authed.get("/api/howto").json()
     assert data["projects"][0]["name"] == "A" and TOKEN not in str(data)
+
+
+def test_hash_without_space_is_text():
+    p = parse_howto("## A\n#1 priorytet\n##B\n")
+    assert [x["name"] for x in p] == ["A"]
+    assert p[0]["blocks"] == [{"type": "paragraph", "parts": [{"text": "#1 priorytet ##B"}]}]
+
+
+def test_real_file_and_its_copies_are_gitignored():
+    import subprocess
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    names = ["how-apps-works.md", "how-apps-works.md.txt", "how-apps-works.md~", "how-apps-works.md.bak",
+             ".how-apps-works.md.swp", "docs/how-apps-works.md"]
+    for name in names:
+        r = subprocess.run(["git", "check-ignore", "-q", name], cwd=root)
+        assert r.returncode == 0, f"{name} nie jest ignorowany"
+    assert subprocess.run(["git", "check-ignore", "-q", "how-apps-works.example.md"], cwd=root).returncode == 1
